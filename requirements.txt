@@ -1,0 +1,21 @@
+# requirements.txt
+fastapi
+uvicorn[standard]
+streamlit
+sqlalchemy
+alembic
+apscheduler
+sentence-transformers
+scikit-learn
+pydantic
+python-dotenv
+httpx
+beautifulsoup4
+lxml
+bandit
+black
+isort
+ruff
+pytest
+pytest-asyncio
+openai
