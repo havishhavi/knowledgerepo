@@ -1,31 +1,53 @@
-version: '3.8'
 services:
   api:
     build: .
-    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
-    volumes:
-      - .:/app
+    container_name: knowledgerepo-api
     env_file:
       - .env
-    depends_on:
-      - db
+    environment:
+      # Keep imports like backend.src.api.main working
+      PYTHONPATH: /app/knowledgerepo:/app
+      # If your first revision id differs, set it here or in .env
+      STAMP_REV: "001_init"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    command:
+      - /bin/sh
+      - -lc
+      - |
+        mkdir -p /app/data && chmod 777 /app/data || true
+        alembic -c /app/alembic.ini upgrade head
+        exec uvicorn backend.src.api.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/profiles"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
   ui:
     build: .
-    command: streamlit run ui/Main.py --server.port 8501
-    volumes:
-      - .:/app
+    container_name: knowledgerepo-ui
     env_file:
       - .env
+    environment:
+      API_BASE: "http://api:8000"
+      PYTHONPATH: /app/knowledgerepo:/app
+    volumes:
+      - .:/app
+      - ./data:/app/data:ro
+    command:
+      - streamlit
+      - run
+      - ui/Main.py
+      - --server.port
+      - "${STREAMLIT_PORT:-8501}"
+      - --server.address
+      - 0.0.0.0
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - "8501:8501"
-  db:
-    image: python:3.11-slim
-    volumes:
-      - ./data:/app/data
-    command: tail -f /dev/null
-    environment:
-      - PYTHONUNBUFFERED=1

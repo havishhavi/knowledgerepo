@@ -99,3 +99,11 @@ docker compose exec api python -c "import sqlite3; con=sqlite3.connect('/app/dat
 
 # try FTS search (if /profiles?query=... is wired)
 curl \"http://localhost:8000/profiles?query=Surya\"
+
+
+
+
+
+///from here 
+docker compose down --volumes --remove-orphans
+docker compose up --build

@@ -19,3 +19,10 @@ ruff
 pytest
 pytest-asyncio
 openai
+numpy
+requests
+transformers
+torch
+# optional:
+orjson
+pytest-cov
